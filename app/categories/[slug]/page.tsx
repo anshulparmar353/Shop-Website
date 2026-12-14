@@ -10,6 +10,7 @@ import {
   getCategoryBySlug,
 } from "@/lib/data/categories";
 import { getProductsByCategorySlug } from "@/lib/data/products";
+import { NOINDEX_ROBOTS, buildPageMetadata } from "@/lib/seo";
 
 export const dynamicParams = false;
 
@@ -28,13 +29,22 @@ export async function generateMetadata({
   if (!category) {
     return {
       title: "Category Not Found",
+      description:
+        "The requested product category could not be found at Jay Ranjeet Electronics.",
+      robots: NOINDEX_ROBOTS,
     };
   }
 
-  return {
+  return buildPageMetadata({
     title: category.name,
-    description: category.description,
-  };
+    description: `${category.description} Explore ${category.name.toLowerCase()} listings at Jay Ranjeet Electronics in Ashta, Madhya Pradesh.`,
+    path: `/categories/${category.slug}/`,
+    keywords: [
+      category.name,
+      `${category.name} Ashta`,
+      "Jay Ranjeet Electronics",
+    ],
+  });
 }
 
 function CategoryCatalogueFallback() {

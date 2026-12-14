@@ -1,8 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { StoreShell } from "@/components/layout/store-shell";
 import { buttonVariants } from "@/components/ui/button";
+import { NOINDEX_ROBOTS } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "Product Not Found",
+  description:
+    "The requested product listing could not be found at Jay Ranjeet Electronics.",
+  robots: NOINDEX_ROBOTS,
+};
 
 export default function ProductNotFound() {
   return (

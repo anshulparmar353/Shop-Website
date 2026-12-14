@@ -38,7 +38,10 @@ export function CategoryCard({ category }: CategoryCardProps) {
             href={category.href}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-muted-foreground"
           >
-            <span>Explore</span>
+            <span>
+              Explore
+              <span className="sr-only"> {category.name}</span>
+            </span>
             <ArrowRight
               className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
               aria-hidden="true"

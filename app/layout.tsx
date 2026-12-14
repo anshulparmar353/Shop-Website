@@ -2,6 +2,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { MotionProvider } from "@/components/providers/motion-provider";
+import { SITE_METADATA, SITE_URL, STORE_INFO } from "@/lib/constants/store";
+import { DEFAULT_SOCIAL_IMAGE } from "@/lib/seo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,12 +19,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Jay Ranjeet Electronics | Electronics & Accessories",
-    template: "%s | Jay Ranjeet Electronics",
+    default: SITE_METADATA.defaultTitle,
+    template: `%s | ${STORE_INFO.name}`,
   },
-  description:
-    "Explore speakers, helmets, and accessories for bikes, cars, and tractors at Jay Ranjeet Electronics, Ashta, Madhya Pradesh.",
+  description: SITE_METADATA.defaultDescription,
   keywords: [
     "Jay Ranjeet Electronics",
     "Speakers",
@@ -32,7 +34,21 @@ export const metadata: Metadata = {
     "Helmets",
     "Electronics Shop Ashta",
   ],
-  applicationName: "Jay Ranjeet Electronics",
+  applicationName: STORE_INFO.name,
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: STORE_INFO.name,
+    title: SITE_METADATA.defaultTitle,
+    description: SITE_METADATA.defaultDescription,
+    images: [DEFAULT_SOCIAL_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_METADATA.defaultTitle,
+    description: SITE_METADATA.defaultDescription,
+    images: [DEFAULT_SOCIAL_IMAGE],
+  },
   robots: {
     index: true,
     follow: true,

@@ -5,12 +5,21 @@ import { Breadcrumb } from "@/components/catalogue/breadcrumb";
 import { CatalogueExplorer } from "@/components/catalogue/catalogue-explorer";
 import { CATEGORIES } from "@/lib/data/categories";
 import { PRODUCTS } from "@/lib/data/products";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Products",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Product Catalogue",
   description:
-    "Browse speakers, helmets, bike accessories, and car and tractor accessories at Jay Ranjeet Electronics.",
-};
+    "Browse speakers, helmets, bike accessories, and car and tractor accessories in the Jay Ranjeet Electronics catalogue, Ashta, Madhya Pradesh.",
+  path: "/products/",
+  keywords: [
+    "Jay Ranjeet Electronics Products",
+    "Electronics Catalogue Ashta",
+    "Speakers and Audio",
+    "Riding Helmets",
+    "Two-Wheeler and Tractor Accessories",
+  ],
+});
 
 function CatalogueSkeleton() {
   return (

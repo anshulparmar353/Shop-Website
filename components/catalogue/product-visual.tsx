@@ -7,6 +7,7 @@ interface ProductVisualProps {
   alt: string;
   src?: string;
   badge?: string;
+  preload?: boolean;
   className?: string;
 }
 
@@ -228,6 +229,7 @@ export function ProductVisual({
   alt,
   src,
   badge,
+  preload,
   className,
 }: ProductVisualProps) {
   return (
@@ -244,6 +246,7 @@ export function ProductVisual({
           src={src}
           alt={alt}
           fill
+          preload={preload}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
         />

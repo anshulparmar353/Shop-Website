@@ -123,6 +123,7 @@ export function HeroSection() {
                     kind={tile.kind}
                     src={tile.src}
                     alt={tile.alt}
+                    preload
                     className="aspect-[4/3] w-full"
                   />
                   <div className="flex items-center justify-between border-t border-border bg-background px-3.5 py-2.5">

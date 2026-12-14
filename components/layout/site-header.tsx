@@ -29,6 +29,7 @@ export function SiteHeader({ categories, products }: SiteHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -40,6 +41,7 @@ export function SiteHeader({ categories, products }: SiteHeaderProps) {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setSearchOpen(false);
+        searchButtonRef.current?.focus();
       }
     };
 
@@ -117,6 +119,7 @@ export function SiteHeader({ categories, products }: SiteHeaderProps) {
 
           <div className="flex items-center gap-1.5">
             <button
+              ref={searchButtonRef}
               type="button"
               onClick={() => setSearchOpen((prev) => !prev)}
               aria-expanded={searchOpen}
@@ -141,6 +144,7 @@ export function SiteHeader({ categories, products }: SiteHeaderProps) {
                 setMobileMenuOpen(true);
               }}
               aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation-drawer"
               aria-label="Open navigation menu"
               className="inline-flex size-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring md:hidden"
             >

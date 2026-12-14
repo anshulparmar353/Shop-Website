@@ -1,8 +1,28 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { StoreShell } from "@/components/layout/store-shell";
 import { buttonVariants } from "@/components/ui/button";
+import { NOINDEX_ROBOTS } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "Page Not Found",
+  description:
+    "The page you requested could not be found on the Jay Ranjeet Electronics website.",
+  robots: NOINDEX_ROBOTS,
+  openGraph: {
+    title: "Page Not Found | Jay Ranjeet Electronics",
+    description:
+      "The page you requested could not be found on the Jay Ranjeet Electronics website.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Page Not Found | Jay Ranjeet Electronics",
+    description:
+      "The page you requested could not be found on the Jay Ranjeet Electronics website.",
+  },
+};
 
 export default function NotFoundPage() {
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { MapPin, X } from "lucide-react";
@@ -13,8 +13,20 @@ interface MobileNavigationProps {
 }
 
 export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     if (!open) return;
+
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
+    const focusTimer = window.setTimeout(() => {
+      closeButtonRef.current?.focus();
+    }, 50);
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -27,8 +39,10 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      previousFocusRef.current?.focus();
     };
   }, [open, onClose]);
 
@@ -36,6 +50,7 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
     <AnimatePresence>
       {open ? (
         <div
+          id="mobile-navigation-drawer"
           className="fixed inset-0 z-50 md:hidden"
           role="dialog"
           aria-modal="true"
@@ -63,6 +78,7 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
                 {STORE_INFO.wordmark}
               </span>
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={onClose}
                 className="inline-flex size-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"

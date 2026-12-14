@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
@@ -191,9 +191,20 @@ function CatalogueExplorerInner({
   >([]);
   const [sortBy, setSortBy] = useState<CatalogueSortOption>("featured");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const closeFiltersButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!mobileFiltersOpen) return;
+
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
+    const focusTimer = window.setTimeout(() => {
+      closeFiltersButtonRef.current?.focus();
+    }, 50);
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -206,8 +217,10 @@ function CatalogueExplorerInner({
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      previousFocusRef.current?.focus();
     };
   }, [mobileFiltersOpen]);
 
@@ -288,6 +301,8 @@ function CatalogueExplorerInner({
             <Button
               type="button"
               variant="outline"
+              aria-expanded={mobileFiltersOpen}
+              aria-controls="mobile-filters-drawer"
               onClick={() => setMobileFiltersOpen(true)}
               className="h-10 gap-2 rounded-lg px-3.5 text-sm"
             >
@@ -350,6 +365,7 @@ function CatalogueExplorerInner({
                   <button
                     key={slug}
                     type="button"
+                    aria-label={`Remove ${cat?.name ?? slug} filter`}
                     onClick={() =>
                       setSelectedCategories((prev) => toggleValue(prev, slug))
                     }
@@ -366,6 +382,7 @@ function CatalogueExplorerInner({
             <button
               key={brand}
               type="button"
+              aria-label={`Remove ${brand} filter`}
               onClick={() =>
                 setSelectedBrands((prev) => toggleValue(prev, brand))
               }
@@ -380,6 +397,7 @@ function CatalogueExplorerInner({
             <button
               key={status}
               type="button"
+              aria-label={`Remove ${getAvailabilityLabel(status)} filter`}
               onClick={() =>
                 setSelectedAvailability((prev) => toggleValue(prev, status))
               }
@@ -480,6 +498,7 @@ function CatalogueExplorerInner({
       <AnimatePresence>
         {mobileFiltersOpen ? (
           <div
+            id="mobile-filters-drawer"
             className="fixed inset-0 z-50 lg:hidden"
             role="dialog"
             aria-modal="true"
@@ -507,6 +526,7 @@ function CatalogueExplorerInner({
                   Filter Products
                 </span>
                 <button
+                  ref={closeFiltersButtonRef}
                   type="button"
                   onClick={() => setMobileFiltersOpen(false)}
                   aria-label="Close filters"

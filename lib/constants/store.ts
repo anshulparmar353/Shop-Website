@@ -1,3 +1,21 @@
+export const SITE_URL = "https://jay-ranjeet-electronics.pages.dev";
+
+export const SITE_METADATA = {
+  defaultTitle: "Jay Ranjeet Electronics | Electronics & Accessories",
+  defaultDescription:
+    "Explore speakers, helmets, and accessories for bikes, cars, and tractors at Jay Ranjeet Electronics, Ashta, Madhya Pradesh.",
+  /**
+   * Default social-sharing image dimensions and path.
+   * Replace public/images/og-default.png with an official 1200x630 JPG/PNG
+   * storefront or brand image once verified visual assets are provided.
+   */
+  socialImagePath: "/images/og-default.png",
+  socialImageWidth: 1200,
+  socialImageHeight: 630,
+  socialImageAlt:
+    "Jay Ranjeet Electronics — Speakers, Helmets & Bike, Car and Tractor Accessories in Ashta, MP",
+} as const;
+
 export const STORE_INFO = {
   name: "Jay Ranjeet Electronics",
   wordmark: "JAY RANJEET ELECTRONICS",

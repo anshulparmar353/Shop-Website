@@ -7,6 +7,7 @@ import {
   getProductBySlug,
   getRelatedProducts,
 } from "@/lib/data/products";
+import { NOINDEX_ROBOTS, buildPageMetadata } from "@/lib/seo";
 
 export const dynamicParams = false;
 
@@ -25,13 +26,25 @@ export async function generateMetadata({
   if (!product) {
     return {
       title: "Product Not Found",
+      description:
+        "The requested product listing could not be found at Jay Ranjeet Electronics.",
+      robots: NOINDEX_ROBOTS,
     };
   }
 
-  return {
+  const baseDescription = product.shortDescription || product.description;
+
+  return buildPageMetadata({
     title: product.name,
-    description: product.shortDescription || product.description,
-  };
+    description: `${baseDescription} Available to enquire at Jay Ranjeet Electronics, Ashta.`,
+    path: `/products/${product.slug}/`,
+    keywords: [
+      product.name,
+      product.category,
+      ...(product.brand ? [product.brand] : []),
+      "Jay Ranjeet Electronics",
+    ],
+  });
 }
 
 export default async function ProductDetailPage({

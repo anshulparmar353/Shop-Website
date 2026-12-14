@@ -88,7 +88,10 @@ export function ProductCard({ product }: ProductCardProps) {
             href={productHref}
             className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-foreground transition-colors hover:text-muted-foreground"
           >
-            <span>View Details</span>
+            <span>
+              View Details
+              <span className="sr-only"> for {product.name}</span>
+            </span>
             <ArrowUpRight
               className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               aria-hidden="true"
