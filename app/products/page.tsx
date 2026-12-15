@@ -40,7 +40,7 @@ function CatalogueSkeleton() {
 export default function ProductsPage() {
   return (
     <StoreShell>
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
         <Breadcrumb
           items={[
             { label: "Home", href: "/" },
@@ -48,14 +48,14 @@ export default function ProductsPage() {
           ]}
         />
 
-        <div className="mt-6 border-b border-border pb-6">
-          <p className="text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">
+        <div className="mt-3 border-b border-border pb-3.5 sm:mt-6 sm:pb-6">
+          <p className="text-[11px] font-semibold tracking-[0.18em] text-muted-foreground uppercase sm:text-xs">
             Product Catalogue
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:mt-2 sm:text-4xl">
             All Products
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          <p className="mt-1.5 max-w-2xl text-[13px] leading-snug text-muted-foreground sm:mt-3 sm:text-base sm:leading-relaxed">
             Explore our range across audio systems, riding helmets, and bike,
             car, and tractor accessories. Current listings display clearly
             labelled demo items until verified shop inventory is provided.

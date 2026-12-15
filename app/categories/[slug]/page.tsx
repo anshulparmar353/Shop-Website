@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StoreShell } from "@/components/layout/store-shell";
 import { Breadcrumb } from "@/components/catalogue/breadcrumb";
+import { CategoryHeroBanner } from "@/components/catalogue/category-hero-banner";
 import { CatalogueExplorer } from "@/components/catalogue/catalogue-explorer";
 import {
   CATEGORIES,
@@ -79,7 +80,7 @@ export default async function CategoryPage({
 
   return (
     <StoreShell>
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
         <Breadcrumb
           items={[
             { label: "Home", href: "/" },
@@ -88,26 +89,11 @@ export default async function CategoryPage({
           ]}
         />
 
-        <div className="mt-6 flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">
-              Category
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              {category.name}
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {category.description}
-            </p>
-          </div>
-
-          <p className="shrink-0 text-sm text-muted-foreground">
-            <span className="font-semibold text-foreground">
-              {categoryProducts.length}
-            </span>{" "}
-            {categoryProducts.length === 1 ? "item" : "items"}
-          </p>
-        </div>
+        <CategoryHeroBanner
+          category={category}
+          allCategories={CATEGORIES}
+          products={categoryProducts}
+        />
 
         <Suspense fallback={<CategoryCatalogueFallback />}>
           <CatalogueExplorer

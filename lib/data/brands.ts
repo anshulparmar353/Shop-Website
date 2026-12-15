@@ -1,32 +1,29 @@
 import type { BrandItem } from "@/types/catalogue";
 
 /**
- * Demo brand labels used solely for clearly marked placeholder products.
- * Replace with verified shop brands when final inventory is supplied.
+ * Brand directory for Jay Ranjeet Electronics.
+ * Turbo leads the storefront speaker lineup; non-audio categories use
+ * labelled sample placeholders until full stock lists are added.
  */
 export const BRANDS: readonly BrandItem[] = [
   {
-    id: "brand-demo-audio",
-    name: "Demo Audio Line",
-    slug: "demo-audio-line",
+    id: "brand-turbo",
+    name: "Turbo",
+    slug: "turbo",
   },
   {
-    id: "brand-demo-gear",
-    name: "Demo Riding Gear",
-    slug: "demo-riding-gear",
+    id: "brand-sample-moto",
+    name: "Sample Moto Gear",
+    slug: "sample-moto-gear",
   },
   {
-    id: "brand-demo-moto",
-    name: "Demo Two-Wheeler",
-    slug: "demo-two-wheeler",
+    id: "brand-sample-ride",
+    name: "Sample Ride Optics",
+    slug: "sample-ride-optics",
   },
   {
-    id: "brand-demo-auto",
-    name: "Demo Auto & Tractor",
-    slug: "demo-auto-tractor",
+    id: "brand-sample-utility",
+    name: "Sample Utility Auto",
+    slug: "sample-utility-auto",
   },
 ] as const;
-
-export function getBrandBySlug(slug: string): BrandItem | undefined {
-  return BRANDS.find((brand) => brand.slug === slug);
-}

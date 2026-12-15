@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
-import { RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { usePathname, useSearchParams } from "next/navigation";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { Check, Search, X } from "lucide-react";
 import type {
   AvailabilityStatus,
   CatalogueSortOption,
@@ -16,9 +17,23 @@ import {
   getAvailableFacets,
   sortProducts,
 } from "@/lib/catalogue/filters";
-import { MOTION_EASE } from "@/lib/motion";
+import {
+  MOTION_DURATION,
+  MOTION_EASE,
+  SPRING_SNAPPY,
+  SPRING_TACTILE,
+  useInteractiveMotion,
+} from "@/lib/motion";
+import { useModalDrawer } from "@/lib/use-drawer";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/catalogue/product-card";
+import { ProductQuickViewModal } from "@/components/catalogue/product-quick-view";
+import {
+  AnimatedClearFilterIcon,
+  AnimatedFilterIcon,
+  AnimatedSortIcon,
+} from "@/components/icons/animated-icons";
 
 interface CatalogueExplorerProps {
   products: readonly Product[];
@@ -43,6 +58,9 @@ interface FilterGroupsProps {
   categories: readonly CategoryItem[];
   brands: readonly string[];
   availabilities: readonly AvailabilityStatus[];
+  categoryCounts: Record<string, number>;
+  brandCounts: Record<string, number>;
+  availabilityCounts: Record<string, number>;
   selectedCategories: readonly string[];
   selectedBrands: readonly string[];
   selectedAvailability: readonly AvailabilityStatus[];
@@ -56,6 +74,9 @@ function FilterGroups({
   categories,
   brands,
   availabilities,
+  categoryCounts,
+  brandCounts,
+  availabilityCounts,
   selectedCategories,
   selectedBrands,
   selectedAvailability,
@@ -65,10 +86,10 @@ function FilterGroups({
   onToggleAvailability,
 }: FilterGroupsProps) {
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       {!lockedCategorySlug ? (
         <fieldset>
-          <legend className="text-xs font-semibold tracking-wider text-foreground uppercase">
+          <legend className="text-[11px] font-semibold tracking-[0.14em] text-foreground uppercase">
             Category
           </legend>
           <div className="mt-3 space-y-2.5">
@@ -77,16 +98,36 @@ function FilterGroups({
               return (
                 <label
                   key={category.id}
-                  className="flex cursor-pointer items-center gap-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  className={cn(
+                    "flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm transition-colors",
+                    checked
+                      ? "bg-secondary font-medium text-foreground"
+                      : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
+                  )}
                 >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => onToggleCategory(category.slug)}
-                    className="size-4 rounded border-border accent-primary"
-                  />
-                  <span className={checked ? "font-medium text-foreground" : undefined}>
-                    {category.name}
+                  <span className="flex items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      name="category"
+                      checked={checked}
+                      onChange={() => onToggleCategory(category.slug)}
+                      className="peer sr-only"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "flex size-4 shrink-0 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1",
+                        checked
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-background"
+                      )}
+                    >
+                      {checked ? <Check className="size-3 stroke-[2.5]" /> : null}
+                    </span>
+                    <span>{category.name}</span>
+                  </span>
+                  <span className="text-xs text-muted-foreground/80 tabular-nums">
+                    {categoryCounts[category.slug] ?? 0}
                   </span>
                 </label>
               );
@@ -96,7 +137,7 @@ function FilterGroups({
       ) : null}
 
       <fieldset className={!lockedCategorySlug ? "border-t border-border pt-6" : undefined}>
-        <legend className="text-xs font-semibold tracking-wider text-foreground uppercase">
+        <legend className="text-[11px] font-semibold tracking-[0.14em] text-foreground uppercase">
           Brand
         </legend>
         {brands.length > 0 ? (
@@ -106,16 +147,36 @@ function FilterGroups({
               return (
                 <label
                   key={brand}
-                  className="flex cursor-pointer items-center gap-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  className={cn(
+                    "flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm transition-colors",
+                    checked
+                      ? "bg-secondary font-medium text-foreground"
+                      : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
+                  )}
                 >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => onToggleBrand(brand)}
-                    className="size-4 rounded border-border accent-primary"
-                  />
-                  <span className={checked ? "font-medium text-foreground" : undefined}>
-                    {brand}
+                  <span className="flex items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      name="brand"
+                      checked={checked}
+                      onChange={() => onToggleBrand(brand)}
+                      className="peer sr-only"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "flex size-4 shrink-0 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1",
+                        checked
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-background"
+                      )}
+                    >
+                      {checked ? <Check className="size-3 stroke-[2.5]" /> : null}
+                    </span>
+                    <span>{brand}</span>
+                  </span>
+                  <span className="text-xs text-muted-foreground/80 tabular-nums">
+                    {brandCounts[brand] ?? 0}
                   </span>
                 </label>
               );
@@ -129,7 +190,7 @@ function FilterGroups({
       </fieldset>
 
       <fieldset className="border-t border-border pt-6">
-        <legend className="text-xs font-semibold tracking-wider text-foreground uppercase">
+        <legend className="text-[11px] font-semibold tracking-[0.14em] text-foreground uppercase">
           Availability
         </legend>
         {availabilities.length > 0 ? (
@@ -139,16 +200,36 @@ function FilterGroups({
               return (
                 <label
                   key={status}
-                  className="flex cursor-pointer items-center gap-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  className={cn(
+                    "flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm transition-colors",
+                    checked
+                      ? "bg-secondary font-medium text-foreground"
+                      : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
+                  )}
                 >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => onToggleAvailability(status)}
-                    className="size-4 rounded border-border accent-primary"
-                  />
-                  <span className={checked ? "font-medium text-foreground" : undefined}>
-                    {getAvailabilityLabel(status)}
+                  <span className="flex items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      name="availability"
+                      checked={checked}
+                      onChange={() => onToggleAvailability(status)}
+                      className="peer sr-only"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "flex size-4 shrink-0 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1",
+                        checked
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-background"
+                      )}
+                    >
+                      {checked ? <Check className="size-3 stroke-[2.5]" /> : null}
+                    </span>
+                    <span>{getAvailabilityLabel(status)}</span>
+                  </span>
+                  <span className="text-xs text-muted-foreground/80 tabular-nums">
+                    {availabilityCounts[status] ?? 0}
                   </span>
                 </label>
               );
@@ -164,14 +245,45 @@ function FilterGroups({
   );
 }
 
+const VALID_AVAILABILITIES = new Set<AvailabilityStatus>([
+  "in_stock",
+  "out_of_stock",
+  "contact_for_availability",
+]);
+
+function parseCsvList(param: string | null): string[] {
+  if (!param) return [];
+  return param
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 export function CatalogueExplorer(props: CatalogueExplorerProps) {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") ?? "";
+  const initialCategories = props.lockedCategorySlug
+    ? []
+    : parseCsvList(searchParams.get("category"));
+  const initialBrands = parseCsvList(searchParams.get("brand"));
+  const initialAvailability = parseCsvList(searchParams.get("availability")).filter(
+    (s): s is AvailabilityStatus =>
+      VALID_AVAILABILITIES.has(s as AvailabilityStatus)
+  );
+  const rawSort = searchParams.get("sort");
+  const initialSort: CatalogueSortOption = SORT_OPTIONS.some(
+    (o) => o.value === rawSort
+  )
+    ? (rawSort as CatalogueSortOption)
+    : "featured";
 
   return (
     <CatalogueExplorerInner
-      key={initialQuery}
       initialQuery={initialQuery}
+      initialCategories={initialCategories}
+      initialBrands={initialBrands}
+      initialAvailability={initialAvailability}
+      initialSort={initialSort}
       {...props}
     />
   );
@@ -182,52 +294,123 @@ function CatalogueExplorerInner({
   categories,
   lockedCategorySlug,
   initialQuery,
-}: CatalogueExplorerProps & { initialQuery: string }) {
+  initialCategories,
+  initialBrands,
+  initialAvailability,
+  initialSort,
+}: CatalogueExplorerProps & {
+  initialQuery: string;
+  initialCategories: string[];
+  initialBrands: string[];
+  initialAvailability: AvailabilityStatus[];
+  initialSort: CatalogueSortOption;
+}) {
+  const pathname = usePathname();
   const [query, setQuery] = useState(initialQuery);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] =
+    useState<string[]>(initialCategories);
+  const [selectedBrands, setSelectedBrands] = useState<string[]>(initialBrands);
   const [selectedAvailability, setSelectedAvailability] = useState<
     AvailabilityStatus[]
-  >([]);
-  const [sortBy, setSortBy] = useState<CatalogueSortOption>("featured");
+  >(initialAvailability);
+  const [sortBy, setSortBy] = useState<CatalogueSortOption>(initialSort);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const [clearSpinKey, setClearSpinKey] = useState(0);
+  const { mounted, prefersReducedMotion } = useInteractiveMotion();
+  const filterDrawerPanelRef = useRef<HTMLDivElement>(null);
   const closeFiltersButtonRef = useRef<HTMLButtonElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!mobileFiltersOpen) return;
-
-    previousFocusRef.current =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
-
-    const focusTimer = window.setTimeout(() => {
-      closeFiltersButtonRef.current?.focus();
-    }, 50);
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setMobileFiltersOpen(false);
+    const handlePopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      setQuery(params.get("q") ?? "");
+      if (!lockedCategorySlug) {
+        setSelectedCategories(parseCsvList(params.get("category")));
       }
+      setSelectedBrands(parseCsvList(params.get("brand")));
+      setSelectedAvailability(
+        parseCsvList(params.get("availability")).filter(
+          (s): s is AvailabilityStatus =>
+            VALID_AVAILABILITIES.has(s as AvailabilityStatus)
+        )
+      );
+      const poppedSort = params.get("sort");
+      setSortBy(
+        SORT_OPTIONS.some((o) => o.value === poppedSort)
+          ? (poppedSort as CatalogueSortOption)
+          : "featured"
+      );
     };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [lockedCategorySlug]);
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    const trimmed = query.trim();
+    if (trimmed) params.set("q", trimmed);
+    if (!lockedCategorySlug && selectedCategories.length > 0) {
+      params.set("category", selectedCategories.join(","));
+    }
+    if (selectedBrands.length > 0) {
+      params.set("brand", selectedBrands.join(","));
+    }
+    if (selectedAvailability.length > 0) {
+      params.set("availability", selectedAvailability.join(","));
+    }
+    if (sortBy !== "featured") {
+      params.set("sort", sortBy);
+    }
 
-    return () => {
-      window.clearTimeout(focusTimer);
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-      previousFocusRef.current?.focus();
-    };
-  }, [mobileFiltersOpen]);
+    const nextSearch = params.toString();
+    const nextUrl = nextSearch ? `${pathname}?${nextSearch}` : pathname;
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }, [
+    pathname,
+    query,
+    lockedCategorySlug,
+    selectedCategories,
+    selectedBrands,
+    selectedAvailability,
+    sortBy,
+  ]);
+
+  useModalDrawer({
+    open: mobileFiltersOpen,
+    onClose: () => setMobileFiltersOpen(false),
+    containerRef: filterDrawerPanelRef,
+    initialFocusRef: closeFiltersButtonRef,
+  });
 
   const { brands, availabilities } = useMemo(
     () => getAvailableFacets(products),
     [products]
   );
+
+  const { categoryCounts, brandCounts, availabilityCounts } = useMemo(() => {
+    const catMap: Record<string, number> = {};
+    const brandMap: Record<string, number> = {};
+    const availMap: Record<string, number> = {};
+
+    for (const product of products) {
+      catMap[product.categorySlug] = (catMap[product.categorySlug] ?? 0) + 1;
+      if (product.brand) {
+        brandMap[product.brand] = (brandMap[product.brand] ?? 0) + 1;
+      }
+      availMap[product.availability] = (availMap[product.availability] ?? 0) + 1;
+    }
+
+    return {
+      categoryCounts: catMap,
+      brandCounts: brandMap,
+      availabilityCounts: availMap,
+    };
+  }, [products]);
 
   const effectiveCategories = useMemo(
     () => (lockedCategorySlug ? [lockedCategorySlug] : selectedCategories),
@@ -265,84 +448,84 @@ function CatalogueExplorerInner({
     setSelectedBrands([]);
     setSelectedAvailability([]);
     setSortBy("featured");
+    setClearSpinKey((prev) => prev + 1);
   };
 
   return (
-    <div className="mt-8">
-      {/* Top toolbar: mobile search + mobile filter trigger + sort + count */}
-      <div className="flex flex-col gap-3 border-b border-border pb-5 lg:flex-row lg:items-center lg:justify-between">
+    <div className="mt-3.5 sm:mt-8">
+      {/* Toolbar: search + mobile filter/sort row + count */}
+      <div className="flex flex-col gap-2 border-b border-border pb-3 sm:gap-3 sm:pb-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative flex-1 lg:max-w-md">
           <Search
             className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
           <input
+            id="catalogue-search"
+            name="q"
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search by product name, brand, or category..."
+            placeholder="Search products, brands, categories..."
             aria-label="Search products"
-            className="h-10 w-full rounded-lg border border-border bg-secondary/50 pr-9 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-foreground focus:bg-background focus:outline-none"
+            className="h-10 w-full rounded-lg border border-border bg-secondary/45 pr-9 pl-10 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-foreground focus:bg-background focus:outline-none"
           />
           {query ? (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="Clear search"
-              className="absolute top-1/2 right-2.5 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
+              className="absolute top-1/2 right-2.5 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <X className="size-3.5" aria-hidden="true" />
             </button>
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 lg:justify-end">
+          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-3">
             <Button
               type="button"
               variant="outline"
               aria-expanded={mobileFiltersOpen}
               aria-controls="mobile-filters-drawer"
               onClick={() => setMobileFiltersOpen(true)}
-              className="h-10 gap-2 rounded-lg px-3.5 text-sm"
+              className="h-10 w-full justify-center gap-2 rounded-lg px-3.5 text-sm sm:w-auto lg:hidden"
             >
-              <SlidersHorizontal className="size-4" aria-hidden="true" />
+              <AnimatedFilterIcon activeCount={activeFilterCount} />
               <span>Filters</span>
-              {activeFilterCount > 0 ? (
-                <span className="inline-flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-medium text-primary-foreground">
-                  {activeFilterCount}
-                </span>
-              ) : null}
+              <AnimatePresence>
+                {activeFilterCount > 0 ? (
+                  <motion.span
+                    key={activeFilterCount}
+                    initial={prefersReducedMotion ? false : { scale: 0.7, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={prefersReducedMotion ? undefined : { scale: 0.7, opacity: 0 }}
+                    transition={SPRING_TACTILE}
+                    className="inline-flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-medium text-primary-foreground"
+                  >
+                    {activeFilterCount}
+                  </motion.span>
+                ) : null}
+              </AnimatePresence>
             </Button>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <p className="text-sm text-muted-foreground">
-              Showing{" "}
-              <span className="font-medium text-foreground">
-                {filteredProducts.length}
-              </span>{" "}
-              of{" "}
-              <span className="font-medium text-foreground">
-                {products.length}
-              </span>{" "}
-              {products.length === 1 ? "product" : "products"}
-            </p>
 
             <div className="flex items-center gap-2">
               <label
                 htmlFor="catalogue-sort"
-                className="sr-only sm:not-sr-only sm:text-xs sm:font-medium sm:text-muted-foreground"
+                className="sr-only sm:not-sr-only sm:inline-flex sm:items-center sm:gap-1.5 sm:text-xs sm:font-medium sm:text-muted-foreground"
               >
-                Sort by
+                <AnimatedSortIcon sortKey={sortBy} />
+                <span>Sort by</span>
               </label>
               <select
                 id="catalogue-sort"
+                name="sort"
                 value={sortBy}
                 onChange={(event) =>
                   setSortBy(event.target.value as CatalogueSortOption)
                 }
-                className="h-10 rounded-lg border border-border bg-background px-3 text-sm text-foreground focus:border-foreground focus:outline-none"
+                className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground transition-colors hover:border-foreground/30 focus:border-foreground focus:outline-none sm:w-auto"
               >
                 {SORT_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -352,89 +535,157 @@ function CatalogueExplorerInner({
               </select>
             </div>
           </div>
+
+          <p className="text-xs text-muted-foreground sm:order-first sm:text-sm">
+            Showing{" "}
+            <span className="font-semibold text-foreground tabular-nums">
+              {filteredProducts.length}
+            </span>{" "}
+            of{" "}
+            <span className="font-semibold text-foreground tabular-nums">
+              {products.length}
+            </span>{" "}
+            {products.length === 1 ? "product" : "products"}
+          </p>
         </div>
       </div>
 
       {/* Active filter pills */}
-      {hasAnyActiveFilter ? (
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          {!lockedCategorySlug
-            ? selectedCategories.map((slug) => {
-                const cat = categories.find((c) => c.slug === slug);
-                return (
-                  <button
-                    key={slug}
-                    type="button"
-                    aria-label={`Remove ${cat?.name ?? slug} filter`}
-                    onClick={() =>
-                      setSelectedCategories((prev) => toggleValue(prev, slug))
-                    }
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent"
-                  >
-                    <span>{cat?.name ?? slug}</span>
-                    <X className="size-3" aria-hidden="true" />
-                  </button>
-                );
-              })
-            : null}
-
-          {selectedBrands.map((brand) => (
-            <button
-              key={brand}
-              type="button"
-              aria-label={`Remove ${brand} filter`}
-              onClick={() =>
-                setSelectedBrands((prev) => toggleValue(prev, brand))
-              }
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent"
-            >
-              <span>{brand}</span>
-              <X className="size-3" aria-hidden="true" />
-            </button>
-          ))}
-
-          {selectedAvailability.map((status) => (
-            <button
-              key={status}
-              type="button"
-              aria-label={`Remove ${getAvailabilityLabel(status)} filter`}
-              onClick={() =>
-                setSelectedAvailability((prev) => toggleValue(prev, status))
-              }
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent"
-            >
-              <span>{getAvailabilityLabel(status)}</span>
-              <X className="size-3" aria-hidden="true" />
-            </button>
-          ))}
-
-          <button
-            type="button"
-            onClick={clearAllFilters}
-            className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
+      <AnimatePresence>
+        {hasAnyActiveFilter ? (
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : MOTION_DURATION.fast,
+              ease: MOTION_EASE,
+            }}
+            className="mt-4 flex flex-wrap items-center gap-2"
           >
-            <RotateCcw className="size-3" aria-hidden="true" />
-            <span>Clear all filters</span>
-          </button>
-        </div>
-      ) : null}
+            <AnimatePresence mode="popLayout">
+              {query.trim() ? (
+                <motion.button
+                  key="filter-query"
+                  layout={!prefersReducedMotion}
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.85 }}
+                  transition={SPRING_SNAPPY}
+                  type="button"
+                  aria-label="Clear search query"
+                  onClick={() => setQuery("")}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground/30 hover:bg-accent"
+                >
+                  <span>&ldquo;{query.trim()}&rdquo;</span>
+                  <X className="size-3" aria-hidden="true" />
+                </motion.button>
+              ) : null}
+
+              {!lockedCategorySlug
+                ? selectedCategories.map((slug) => {
+                    const cat = categories.find((c) => c.slug === slug);
+                    return (
+                      <motion.button
+                        key={`cat-${slug}`}
+                        layout={!prefersReducedMotion}
+                        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.85 }}
+                        transition={SPRING_SNAPPY}
+                        type="button"
+                        aria-label={`Remove ${cat?.name ?? slug} filter`}
+                        onClick={() =>
+                          setSelectedCategories((prev) => toggleValue(prev, slug))
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground/30 hover:bg-accent"
+                      >
+                        <span>{cat?.name ?? slug}</span>
+                        <X className="size-3" aria-hidden="true" />
+                      </motion.button>
+                    );
+                  })
+                : null}
+
+              {selectedBrands.map((brand) => (
+                <motion.button
+                  key={`brand-${brand}`}
+                  layout={!prefersReducedMotion}
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.85 }}
+                  transition={SPRING_SNAPPY}
+                  type="button"
+                  aria-label={`Remove ${brand} filter`}
+                  onClick={() =>
+                    setSelectedBrands((prev) => toggleValue(prev, brand))
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground/30 hover:bg-accent"
+                >
+                  <span>{brand}</span>
+                  <X className="size-3" aria-hidden="true" />
+                </motion.button>
+              ))}
+
+              {selectedAvailability.map((status) => (
+                <motion.button
+                  key={`avail-${status}`}
+                  layout={!prefersReducedMotion}
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.85 }}
+                  transition={SPRING_SNAPPY}
+                  type="button"
+                  aria-label={`Remove ${getAvailabilityLabel(status)} filter`}
+                  onClick={() =>
+                    setSelectedAvailability((prev) => toggleValue(prev, status))
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground/30 hover:bg-accent"
+                >
+                  <span>{getAvailabilityLabel(status)}</span>
+                  <X className="size-3" aria-hidden="true" />
+                </motion.button>
+              ))}
+            </AnimatePresence>
+
+            <button
+              type="button"
+              onClick={clearAllFilters}
+              className="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground active:scale-[0.97]"
+            >
+              <AnimatedClearFilterIcon spinKey={clearSpinKey} />
+              <span>Clear all filters</span>
+            </button>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
       {/* Main layout: desktop sidebar + product grid */}
-      <div className="mt-8 grid gap-10 lg:grid-cols-12">
+      <div className="mt-3.5 grid gap-5 sm:mt-8 sm:gap-8 lg:grid-cols-12 lg:gap-10">
         <aside
           aria-label="Product filters"
           className="hidden lg:col-span-3 lg:block"
         >
-          <div className="sticky top-24 rounded-xl border border-border bg-background p-5">
+          <div className="sticky top-24 rounded-lg border border-border bg-background p-5">
             <div className="mb-5 flex items-center justify-between border-b border-border pb-3.5">
-              <h2 className="text-sm font-semibold text-foreground">Filters</h2>
+              <h2 className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-foreground uppercase">
+                <AnimatedFilterIcon
+                  activeCount={activeFilterCount}
+                  className="size-3.5 text-muted-foreground"
+                />
+                <span>Filters</span>
+              </h2>
               {hasAnyActiveFilter ? (
                 <button
                   type="button"
                   onClick={clearAllFilters}
-                  className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground active:scale-[0.97]"
                 >
-                  Clear all
+                  <AnimatedClearFilterIcon
+                    spinKey={clearSpinKey}
+                    className="size-3"
+                  />
+                  <span>Clear all</span>
                 </button>
               ) : null}
             </div>
@@ -443,6 +694,9 @@ function CatalogueExplorerInner({
               categories={categories}
               brands={brands}
               availabilities={availabilities}
+              categoryCounts={categoryCounts}
+              brandCounts={brandCounts}
+              availabilityCounts={availabilityCounts}
               selectedCategories={selectedCategories}
               selectedBrands={selectedBrands}
               selectedAvailability={selectedAvailability}
@@ -462,13 +716,48 @@ function CatalogueExplorerInner({
 
         <div className="lg:col-span-9">
           {filteredProducts.length > 0 ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {filteredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            <LayoutGroup id="catalogue-product-grid">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
+                <AnimatePresence mode="popLayout">
+                  {filteredProducts.map((product) => (
+                    <motion.div
+                      key={product.id}
+                      layout={!prefersReducedMotion}
+                      initial={
+                        prefersReducedMotion
+                          ? false
+                          : { opacity: 0, scale: 0.97, y: 8 }
+                      }
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={
+                        prefersReducedMotion
+                          ? undefined
+                          : { opacity: 0, scale: 0.96 }
+                      }
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : {
+                              opacity: {
+                                duration: MOTION_DURATION.fast,
+                                ease: MOTION_EASE,
+                              },
+                              layout: SPRING_SNAPPY,
+                            }
+                      }
+                      className="h-full"
+                    >
+                      <ProductCard
+                        product={product}
+                        onQuickView={setQuickViewProduct}
+                      />
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+            </LayoutGroup>
           ) : (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-secondary/40 px-6 py-16 text-center">
+            <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-secondary/40 px-6 py-16 text-center">
               <Search
                 className="size-8 text-muted-foreground"
                 aria-hidden="true"
@@ -494,90 +783,111 @@ function CatalogueExplorerInner({
         </div>
       </div>
 
-      {/* Mobile Filter Drawer */}
-      <AnimatePresence>
-        {mobileFiltersOpen ? (
-          <div
-            id="mobile-filters-drawer"
-            className="fixed inset-0 z-50 lg:hidden"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Product filters"
-          >
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2, ease: MOTION_EASE }}
-              className="fixed inset-0 bg-foreground/20 backdrop-blur-[2px]"
-              onClick={() => setMobileFiltersOpen(false)}
-              aria-hidden="true"
-            />
-
-            <motion.div
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ duration: 0.26, ease: MOTION_EASE }}
-              className="fixed inset-y-0 left-0 flex w-full max-w-xs flex-col border-r border-border bg-background shadow-lg"
-            >
-              <div className="flex h-16 items-center justify-between border-b border-border px-5">
-                <span className="text-sm font-semibold text-foreground">
-                  Filter Products
-                </span>
-                <button
-                  ref={closeFiltersButtonRef}
-                  type="button"
-                  onClick={() => setMobileFiltersOpen(false)}
-                  aria-label="Close filters"
-                  className="inline-flex size-9 items-center justify-center rounded-md text-foreground hover:bg-secondary"
+      {/* Mobile Filter Drawer portaled to body */}
+      {mounted
+        ? createPortal(
+            <AnimatePresence>
+              {mobileFiltersOpen ? (
+                <div
+                  id="mobile-filters-drawer"
+                  className="fixed inset-0 z-50 lg:hidden"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Product filters"
                 >
-                  <X className="size-5" aria-hidden="true" />
-                </button>
-              </div>
+                  <motion.div
+                    initial={prefersReducedMotion ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : MOTION_DURATION.fast,
+                      ease: MOTION_EASE,
+                    }}
+                    className="fixed inset-0 bg-foreground/20 backdrop-blur-[2px]"
+                    onClick={() => setMobileFiltersOpen(false)}
+                    aria-hidden="true"
+                  />
 
-              <div className="flex-1 overflow-y-auto px-5 py-6">
-                <FilterGroups
-                  categories={categories}
-                  brands={brands}
-                  availabilities={availabilities}
-                  selectedCategories={selectedCategories}
-                  selectedBrands={selectedBrands}
-                  selectedAvailability={selectedAvailability}
-                  lockedCategorySlug={lockedCategorySlug}
-                  onToggleCategory={(slug) =>
-                    setSelectedCategories((prev) => toggleValue(prev, slug))
-                  }
-                  onToggleBrand={(brand) =>
-                    setSelectedBrands((prev) => toggleValue(prev, brand))
-                  }
-                  onToggleAvailability={(status) =>
-                    setSelectedAvailability((prev) => toggleValue(prev, status))
-                  }
-                />
-              </div>
+                  <motion.div
+                    ref={filterDrawerPanelRef}
+                    initial={prefersReducedMotion ? false : { x: "-100%" }}
+                    animate={{ x: 0 }}
+                    exit={prefersReducedMotion ? undefined : { x: "-100%" }}
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.24,
+                      ease: MOTION_EASE,
+                    }}
+                    className="fixed inset-y-0 left-0 flex w-full max-w-xs flex-col border-r border-border bg-background shadow-lg"
+                  >
+                    <div className="flex h-16 items-center justify-between border-b border-border px-5">
+                      <span className="text-sm font-semibold text-foreground">
+                        Filter Products
+                      </span>
+                      <button
+                        ref={closeFiltersButtonRef}
+                        type="button"
+                        onClick={() => setMobileFiltersOpen(false)}
+                        aria-label="Close filters"
+                        className="inline-flex size-9 items-center justify-center rounded-md text-foreground hover:bg-secondary"
+                      >
+                        <X className="size-5" aria-hidden="true" />
+                      </button>
+                    </div>
 
-              <div className="flex items-center gap-3 border-t border-border bg-secondary/40 px-5 py-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={clearAllFilters}
-                  className="h-10 flex-1 rounded-lg text-sm"
-                >
-                  Clear all
-                </Button>
-                <Button
-                  type="button"
-                  onClick={() => setMobileFiltersOpen(false)}
-                  className="h-10 flex-1 rounded-lg text-sm"
-                >
-                  Show {filteredProducts.length}
-                </Button>
-              </div>
-            </motion.div>
-          </div>
-        ) : null}
-      </AnimatePresence>
+                    <div className="flex-1 overflow-y-auto px-5 py-6">
+                      <FilterGroups
+                        categories={categories}
+                        brands={brands}
+                        availabilities={availabilities}
+                        categoryCounts={categoryCounts}
+                        brandCounts={brandCounts}
+                        availabilityCounts={availabilityCounts}
+                        selectedCategories={selectedCategories}
+                        selectedBrands={selectedBrands}
+                        selectedAvailability={selectedAvailability}
+                        lockedCategorySlug={lockedCategorySlug}
+                        onToggleCategory={(slug) =>
+                          setSelectedCategories((prev) => toggleValue(prev, slug))
+                        }
+                        onToggleBrand={(brand) =>
+                          setSelectedBrands((prev) => toggleValue(prev, brand))
+                        }
+                        onToggleAvailability={(status) =>
+                          setSelectedAvailability((prev) => toggleValue(prev, status))
+                        }
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-3 border-t border-border bg-secondary/40 px-5 py-4">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={clearAllFilters}
+                        className="h-10 flex-1 rounded-lg text-sm"
+                      >
+                        Clear all
+                      </Button>
+                      <Button
+                        type="button"
+                        onClick={() => setMobileFiltersOpen(false)}
+                        className="h-10 flex-1 rounded-lg text-sm"
+                      >
+                        Show {filteredProducts.length}
+                      </Button>
+                    </div>
+                  </motion.div>
+                </div>
+              ) : null}
+            </AnimatePresence>,
+            document.body
+          )
+        : null}
+
+      {/* Accessible Product Quick-View Dialog */}
+      <ProductQuickViewModal
+        product={quickViewProduct}
+        onClose={() => setQuickViewProduct(null)}
+      />
     </div>
   );
 }

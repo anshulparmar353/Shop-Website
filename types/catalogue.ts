@@ -59,6 +59,7 @@ export interface Product {
   brandSlug: string | null;
   shortDescription: string;
   description: string;
+  features?: readonly string[];
   images: readonly ProductImage[];
   pricingType: PricingType;
   price: number | null;

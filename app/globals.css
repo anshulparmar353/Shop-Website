@@ -159,6 +159,14 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
   }
 
   html {
@@ -170,6 +178,12 @@
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
+    }
+
+    [data-motion-reveal],
+    [data-motion-word] {
+      opacity: 1 !important;
+      transform: none !important;
     }
   }
 

@@ -6,6 +6,9 @@ interface ProductVisualProps {
   kind: VisualKind;
   alt: string;
   src?: string;
+  secondarySrc?: string;
+  secondaryAlt?: string;
+  showSecondary?: boolean;
   badge?: string;
   preload?: boolean;
   className?: string;
@@ -228,6 +231,9 @@ export function ProductVisual({
   kind,
   alt,
   src,
+  secondarySrc,
+  secondaryAlt,
+  showSecondary = false,
   badge,
   preload,
   className,
@@ -242,27 +248,44 @@ export function ProductVisual({
       )}
     >
       {src ? (
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          preload={preload}
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-        />
+        <>
+          <Image
+            src={src}
+            alt={alt}
+            fill
+            preload={preload}
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className="object-contain object-center transition-transform duration-300 ease-out group-hover:scale-[1.035]"
+          />
+          {secondarySrc ? (
+            <Image
+              src={secondarySrc}
+              alt={secondaryAlt || alt}
+              fill
+              loading="lazy"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              className={cn(
+                "object-contain object-center transition-all duration-300 ease-out",
+                showSecondary
+                  ? "scale-[1.035] opacity-100"
+                  : "pointer-events-none scale-100 opacity-0"
+              )}
+            />
+          ) : null}
+        </>
       ) : (
         <>
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,#ffffff_0%,#f5f5f5_70%)] opacity-80"
           />
-          <div className="relative z-10 flex h-full w-full items-center justify-center transition-transform duration-500 ease-out group-hover:scale-[1.04]">
+          <div className="relative z-10 flex h-full w-full items-center justify-center transition-transform duration-300 ease-out group-hover:scale-[1.035]">
             <CategoryGlyph kind={kind} />
           </div>
         </>
       )}
       {badge ? (
-        <span className="absolute bottom-3 left-3 z-20 rounded-full border border-border bg-background/90 px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase backdrop-blur-xs">
+        <span className="absolute top-2.5 left-2.5 z-20 rounded-full border border-border bg-background/95 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-foreground uppercase shadow-2xs">
           {badge}
         </span>
       ) : null}

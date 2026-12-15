@@ -1,9 +1,9 @@
 export const SITE_URL = "https://jay-ranjeet-electronics.pages.dev";
 
 export const SITE_METADATA = {
-  defaultTitle: "Jay Ranjeet Electronics | Electronics & Accessories",
+  defaultTitle: "Jay Ranjeet Electronics | Turbo Speakers & Vehicle Accessories",
   defaultDescription:
-    "Explore speakers, helmets, and accessories for bikes, cars, and tractors at Jay Ranjeet Electronics, Ashta, Madhya Pradesh.",
+    "Explore flagship Turbo tower and wireless bass speakers, riding helmets, and bike, car, and tractor accessories at Jay Ranjeet Electronics, Ashta, Madhya Pradesh.",
   /**
    * Default social-sharing image dimensions and path.
    * Replace public/images/og-default.png with an official 1200x630 JPG/PNG
@@ -13,34 +13,49 @@ export const SITE_METADATA = {
   socialImageWidth: 1200,
   socialImageHeight: 630,
   socialImageAlt:
-    "Jay Ranjeet Electronics — Speakers, Helmets & Bike, Car and Tractor Accessories in Ashta, MP",
+    "Jay Ranjeet Electronics — Turbo Speakers, Helmets & Bike, Car and Tractor Accessories in Ashta, MP",
 } as const;
 
 export const STORE_INFO = {
   name: "Jay Ranjeet Electronics",
   wordmark: "JAY RANJEET ELECTRONICS",
-  address: "Manas Bhavan, Ashta, District Sehore, Madhya Pradesh, India",
-  shortLocation: "Manas Bhavan, Ashta, Dist. Sehore, MP",
-  announcement: "Explore Electronics & Accessories at Jay Ranjeet Electronics",
+  address: "Manas Bhavan, Ashta, District Sehore, Madhya Pradesh 466116, India",
+  shortLocation: "Manas Bhavan, Ashta, Dist. Sehore, MP 466116",
+  announcement: "Turbo Speakers & Audio at Jay Ranjeet Electronics",
   hero: {
-    eyebrow: "JAY RANJEET ELECTRONICS",
-    heading: "Everything You Need. All in One Place.",
+    eyebrow: "JAY RANJEET ELECTRONICS · TURBO AUDIO",
+    heading: "SOUND THAT COMMANDS ATTENTION.",
     subheading:
-      "Explore speakers, helmets, and accessories for your bike, car, and tractor.",
+      "Explore speakers and audio equipment selected for powerful sound and everyday listening.",
     primaryCta: {
-      label: "Explore Products",
-      href: "/products/",
+      label: "Explore Audio",
+      href: "/categories/speakers-audio/",
     },
     secondaryCta: {
-      label: "Contact Us",
-      href: "/#contact",
+      label: "Discover Products",
+      href: "/products/",
     },
   },
   contact: {
-    // Keep null until verified shop numbers are provided.
-    // Example format when ready: phoneNumber: "+9198XXXXXXXX", whatsappNumber: "9198XXXXXXXX"
-    phoneNumber: null as string | null,
-    whatsappNumber: null as string | null,
+    phoneNumber: "+91 7024204214" as string | null,
+    whatsappNumber: "917024204214" as string | null,
+    displayPhone: "+91 7024204214",
+    numbers: [
+      {
+        id: "primary",
+        name: "Ayush Parmar",
+        display: "+91 7024204214",
+        phoneNumber: "+91 7024204214",
+        whatsappNumber: "917024204214",
+      },
+      {
+        id: "secondary",
+        name: "Chander Singh Parmar",
+        display: "+91 9893069941",
+        phoneNumber: "+91 9893069941",
+        whatsappNumber: "919893069941",
+      },
+    ],
   },
   contactPlaceholders: {
     whatsappLabel: "WhatsApp Enquiry",

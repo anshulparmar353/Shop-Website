@@ -1,52 +1,61 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { MapPin, X } from "lucide-react";
-import { NAV_LINKS, STORE_INFO } from "@/lib/constants/store";
-import { MOTION_EASE } from "@/lib/motion";
+import { X } from "lucide-react";
+import {
+  NAV_LINKS,
+  STORE_INFO,
+  getPhoneHref,
+} from "@/lib/constants/store";
+import {
+  MOTION_EASE,
+  SPRING_TACTILE,
+  createStaggerVariants,
+  fadeUpVariants,
+  useInteractiveMotion,
+} from "@/lib/motion";
+import { useModalDrawer } from "@/lib/use-drawer";
+import { cn } from "@/lib/utils";
+import {
+  AnimatedArrowIcon,
+  AnimatedLocationIcon,
+  AnimatedPhoneIcon,
+} from "@/components/icons/animated-icons";
 
 interface MobileNavigationProps {
   open: boolean;
   onClose: () => void;
 }
 
+const navListVariants = createStaggerVariants(0.045, 0.08);
+
 export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
+  const pathname = usePathname();
+  const { mounted, prefersReducedMotion } = useInteractiveMotion();
+  const drawerPanelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
+  useModalDrawer({
+    open,
+    onClose,
+    containerRef: drawerPanelRef,
+    initialFocusRef: closeButtonRef,
+  });
 
-    previousFocusRef.current =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    if (href === "/products/") return pathname.startsWith("/products");
+    if (href === "/#categories") return pathname.startsWith("/categories");
+    return false;
+  };
 
-    const focusTimer = window.setTimeout(() => {
-      closeButtonRef.current?.focus();
-    }, 50);
+  if (!mounted) return null;
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.clearTimeout(focusTimer);
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-      previousFocusRef.current?.focus();
-    };
-  }, [open, onClose]);
-
-  return (
+  return createPortal(
     <AnimatePresence>
       {open ? (
         <div
@@ -57,62 +66,120 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
           aria-label="Mobile navigation"
         >
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: MOTION_EASE }}
-            className="fixed inset-0 bg-foreground/20 backdrop-blur-[2px]"
+            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.2,
+              ease: MOTION_EASE,
+            }}
+            className="fixed inset-0 bg-foreground/20 backdrop-blur-[3px]"
             onClick={onClose}
             aria-hidden="true"
           />
 
           <motion.div
-            initial={{ x: "100%" }}
+            ref={drawerPanelRef}
+            initial={prefersReducedMotion ? false : { x: "100%" }}
             animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ duration: 0.28, ease: MOTION_EASE }}
+            exit={prefersReducedMotion ? undefined : { x: "100%" }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.28,
+              ease: MOTION_EASE,
+            }}
             className="fixed inset-y-0 right-0 flex w-full max-w-xs flex-col border-l border-border bg-background shadow-lg"
           >
             <div className="flex h-16 items-center justify-between border-b border-border px-5">
               <span className="text-xs font-semibold tracking-[0.16em] text-foreground uppercase">
                 {STORE_INFO.wordmark}
               </span>
-              <button
+              <motion.button
                 ref={closeButtonRef}
                 type="button"
                 onClick={onClose}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.92 }}
+                transition={SPRING_TACTILE}
                 className="inline-flex size-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
                 aria-label="Close navigation menu"
               >
                 <X className="size-5" aria-hidden="true" />
-              </button>
+              </motion.button>
             </div>
 
-            <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-5 py-6">
-              <ul className="space-y-1">
-                {NAV_LINKS.map((item) => (
-                  <li key={item.label}>
-                    <Link
-                      href={item.href}
-                      onClick={onClose}
-                      className="flex items-center justify-between rounded-lg px-3 py-3 text-base font-medium text-foreground transition-colors hover:bg-secondary"
+            <nav
+              aria-label="Mobile"
+              className="flex-1 overflow-y-auto px-5 py-6"
+            >
+              <motion.ul
+                variants={prefersReducedMotion ? undefined : navListVariants}
+                initial={prefersReducedMotion ? false : "hidden"}
+                animate="visible"
+                className="space-y-1.5"
+              >
+                {NAV_LINKS.map((item) => {
+                  const active = isActive(item.href);
+                  return (
+                    <motion.li
+                      key={item.label}
+                      variants={prefersReducedMotion ? undefined : fadeUpVariants}
                     >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                      <Link
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        onClick={onClose}
+                        className={cn(
+                          "group flex items-center justify-between rounded-lg px-3 py-3 text-base font-medium transition-colors active:scale-[0.99]",
+                          active
+                            ? "bg-secondary font-semibold text-foreground"
+                            : "text-foreground hover:bg-secondary"
+                        )}
+                      >
+                        <span className="inline-flex items-center gap-2.5">
+                          {active ? (
+                            <span
+                              aria-hidden="true"
+                              className="size-1.5 rounded-full bg-foreground"
+                            />
+                          ) : null}
+                          <span>{item.label}</span>
+                        </span>
+                        <AnimatedArrowIcon
+                          direction="right"
+                          className="size-4 text-muted-foreground group-hover:text-foreground"
+                        />
+                      </Link>
+                    </motion.li>
+                  );
+                })}
+              </motion.ul>
             </nav>
 
-            <div className="border-t border-border bg-secondary/60 px-5 py-4">
+            <div className="space-y-2.5 border-t border-border bg-secondary/60 px-5 py-4">
+              {STORE_INFO.contact.numbers.map((item) => {
+                const tel = getPhoneHref(item.phoneNumber);
+                if (!tel) return null;
+                return (
+                  <a
+                    key={item.id}
+                    href={tel}
+                    className="flex items-center gap-2.5 text-xs font-medium text-foreground tabular-nums transition-colors hover:text-muted-foreground"
+                  >
+                    <AnimatedPhoneIcon className="size-4 shrink-0 text-foreground" />
+                    <span>
+                      {item.name} &middot; {item.display}
+                    </span>
+                  </a>
+                );
+              })}
               <div className="flex items-start gap-2.5 text-xs leading-relaxed text-muted-foreground">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden="true" />
+                <AnimatedLocationIcon className="mt-0.5 size-4 shrink-0 text-foreground" />
                 <span>{STORE_INFO.address}</span>
               </div>
             </div>
           </motion.div>
         </div>
       ) : null}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

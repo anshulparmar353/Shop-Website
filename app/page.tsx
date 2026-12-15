@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { StoreShell } from "@/components/layout/store-shell";
+import { HomePageStage } from "@/components/home/home-page-stage";
 import { HeroSection } from "@/components/home/hero-section";
+import { TurboSpotlightSection } from "@/components/home/turbo-spotlight-section";
 import { CategorySection } from "@/components/home/category-section";
 import { FeaturedProducts } from "@/components/home/featured-products";
 import { StoreSection } from "@/components/home/store-section";
@@ -14,6 +16,8 @@ export const metadata: Metadata = buildPageMetadata({
   description: SITE_METADATA.defaultDescription,
   path: "/",
   keywords: [
+    "Turbo Speakers",
+    "Turbo Tower Speakers Ashta",
     "Jay Ranjeet Electronics",
     "Electronics Shop Ashta",
     "Speakers & Audio Ashta",
@@ -25,11 +29,14 @@ export const metadata: Metadata = buildPageMetadata({
 export default function HomePage() {
   return (
     <StoreShell>
-      <HeroSection />
-      <CategorySection />
-      <FeaturedProducts />
-      <StoreSection />
-      <ContactSection />
+      <HomePageStage>
+        <HeroSection />
+        <TurboSpotlightSection />
+        <CategorySection />
+        <FeaturedProducts />
+        <StoreSection />
+        <ContactSection />
+      </HomePageStage>
     </StoreShell>
   );
 }
