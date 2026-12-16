@@ -259,33 +259,52 @@ function QuickViewDialog({
               </Link>
 
               {whatsappHref || phoneHref ? (
-                <div className="grid grid-cols-2 gap-2">
-                  {whatsappHref ? (
-                    <a
-                      href={whatsappHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={cn(
-                        buttonVariants({ variant: "outline", size: "sm" }),
-                        "h-9 justify-center gap-1.5 rounded-lg text-xs"
-                      )}
-                    >
-                      <AnimatedWhatsAppIcon className="size-3.5" />
-                      <span>WhatsApp</span>
-                    </a>
-                  ) : null}
-                  {phoneHref ? (
-                    <a
-                      href={phoneHref}
-                      className={cn(
-                        buttonVariants({ variant: "outline", size: "sm" }),
-                        "h-9 justify-center gap-1.5 rounded-lg text-xs"
-                      )}
-                    >
-                      <AnimatedPhoneIcon className="size-3.5" />
-                      <span>Call Shop</span>
-                    </a>
-                  ) : null}
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {STORE_INFO.contact.numbers.map((item) => {
+                    const itemTel = getPhoneHref(item.phoneNumber);
+                    const itemWa = getWhatsAppHref(
+                      item.whatsappNumber,
+                      product.name
+                    );
+                    return (
+                      <div
+                        key={item.id}
+                        className="flex flex-col gap-1.5 rounded-lg border border-border bg-secondary/35 p-2.5"
+                      >
+                        <p className="truncate text-xs font-semibold text-foreground">
+                          {item.name}
+                        </p>
+                        {itemTel ? (
+                          <a
+                            href={itemTel}
+                            aria-label={`Call ${item.name} at ${item.display}`}
+                            className={cn(
+                              buttonVariants({ variant: "outline", size: "sm" }),
+                              "h-8 w-full justify-start gap-1.5 rounded-md bg-background px-2.5 text-xs tabular-nums"
+                            )}
+                          >
+                            <AnimatedPhoneIcon className="size-3.5 shrink-0" />
+                            <span>{item.display}</span>
+                          </a>
+                        ) : null}
+                        {itemWa ? (
+                          <a
+                            href={itemWa}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`WhatsApp ${item.name} at ${item.display}`}
+                            className={cn(
+                              buttonVariants({ size: "sm" }),
+                              "h-8 w-full justify-start gap-1.5 rounded-md border border-[#22C55E]/40 bg-[#15803D] px-2.5 text-xs text-white hover:bg-[#16A34A] hover:text-white tabular-nums"
+                            )}
+                          >
+                            <AnimatedWhatsAppIcon className="size-3.5 shrink-0 text-white" />
+                            <span>WhatsApp</span>
+                          </a>
+                        ) : null}
+                      </div>
+                    );
+                  })}
                 </div>
               ) : null}
             </div>

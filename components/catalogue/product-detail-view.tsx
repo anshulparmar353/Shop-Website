@@ -156,21 +156,61 @@ export function ProductDetailView({
               Enquire for Availability
             </h2>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              {whatsappHref ? (
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={cn(
-                    buttonVariants({ size: "lg" }),
-                    "group/wa h-11 rounded-lg px-4 text-sm font-medium transition-transform duration-150 active:scale-[0.98]"
-                  )}
-                >
-                  <AnimatedWhatsAppIcon className="size-4 transition-transform duration-150 group-hover/wa:scale-110" />
-                  <span>{STORE_INFO.contactPlaceholders.whatsappLabel}</span>
-                </a>
-              ) : (
+            {whatsappHref || phoneHref ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {STORE_INFO.contact.numbers.map((item) => {
+                  const itemTel = getPhoneHref(item.phoneNumber);
+                  const itemWa = getWhatsAppHref(
+                    item.whatsappNumber,
+                    product.name
+                  );
+
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex flex-col gap-2.5 rounded-xl border border-border bg-secondary/35 p-3.5"
+                    >
+                      <p className="text-sm font-semibold text-foreground">
+                        {item.name}
+                      </p>
+
+                      {itemTel ? (
+                        <a
+                          href={itemTel}
+                          aria-label={`Call ${item.name} at ${item.display}`}
+                          className={cn(
+                            buttonVariants({ variant: "outline", size: "lg" }),
+                            "group/ph h-auto min-h-10 w-full justify-start gap-2.5 rounded-lg bg-background px-3 py-2 text-left text-xs font-semibold text-foreground transition-transform duration-150 hover:border-foreground/40 active:scale-[0.98]"
+                          )}
+                        >
+                          <AnimatedPhoneIcon className="size-4 shrink-0 transition-transform duration-150 group-hover/ph:-rotate-12" />
+                          <span className="tabular-nums">{item.display}</span>
+                        </a>
+                      ) : null}
+
+                      {itemWa ? (
+                        <a
+                          href={itemWa}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`WhatsApp ${item.name} at ${item.display} about ${product.name}`}
+                          className={cn(
+                            buttonVariants({ size: "lg" }),
+                            "group/wa h-auto min-h-10 w-full justify-start gap-2.5 rounded-lg border border-[#22C55E]/40 bg-[#15803D] px-3 py-2 text-left text-xs font-semibold text-white transition-transform duration-150 hover:bg-[#16A34A] hover:text-white active:scale-[0.98]"
+                          )}
+                        >
+                          <AnimatedWhatsAppIcon className="size-4 shrink-0 text-white transition-transform duration-150 group-hover/wa:scale-110" />
+                          <span className="tabular-nums">
+                            WhatsApp &middot; {item.display}
+                          </span>
+                        </a>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2">
                 <Button
                   type="button"
                   variant="outline"
@@ -187,20 +227,7 @@ export function ProductDetailView({
                     Number Pending
                   </span>
                 </Button>
-              )}
 
-              {phoneHref ? (
-                <a
-                  href={phoneHref}
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "lg" }),
-                    "group/ph h-11 rounded-lg px-4 text-sm font-medium transition-transform duration-150 active:scale-[0.98]"
-                  )}
-                >
-                  <AnimatedPhoneIcon className="size-4 transition-transform duration-150 group-hover/ph:-rotate-12" />
-                  <span>{STORE_INFO.contactPlaceholders.phoneLabel}</span>
-                </a>
-              ) : (
                 <Button
                   type="button"
                   variant="outline"
@@ -217,50 +244,14 @@ export function ProductDetailView({
                     Number Pending
                   </span>
                 </Button>
-              )}
-            </div>
+              </div>
+            )}
 
-            <div className="space-y-1.5 pt-1 text-xs text-muted-foreground">
+            <div className="pt-1 text-xs text-muted-foreground">
               <div className="flex items-start gap-2">
                 <AnimatedLocationIcon className="mt-0.5 size-3.5 shrink-0 text-foreground" />
                 <span>Visit us at {STORE_INFO.address}</span>
               </div>
-              {STORE_INFO.contact.numbers.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-5.5 tabular-nums">
-                  <span>Call &amp; WhatsApp:</span>
-                  {STORE_INFO.contact.numbers.map((item) => {
-                    const itemTel = getPhoneHref(item.phoneNumber);
-                    const itemWa = getWhatsAppHref(
-                      item.whatsappNumber,
-                      product.name
-                    );
-                    return (
-                      <span
-                        key={item.id}
-                        className="inline-flex items-center gap-1.5"
-                      >
-                        <a
-                          href={itemTel ?? "#"}
-                          className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-muted-foreground"
-                        >
-                          {item.name} ({item.display})
-                        </a>
-                        {itemWa ? (
-                          <a
-                            href={itemWa}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`WhatsApp ${item.name} (${item.display}) about ${product.name}`}
-                            className="text-[11px] text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
-                          >
-                            (WA)
-                          </a>
-                        ) : null}
-                      </span>
-                    );
-                  })}
-                </div>
-              ) : null}
             </div>
           </div>
         </div>

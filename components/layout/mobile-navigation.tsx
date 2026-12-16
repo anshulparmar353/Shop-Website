@@ -10,6 +10,7 @@ import {
   NAV_LINKS,
   STORE_INFO,
   getPhoneHref,
+  getWhatsAppHref,
 } from "@/lib/constants/store";
 import {
   MOTION_EASE,
@@ -24,6 +25,7 @@ import {
   AnimatedArrowIcon,
   AnimatedLocationIcon,
   AnimatedPhoneIcon,
+  AnimatedWhatsAppIcon,
 } from "@/components/icons/animated-icons";
 
 interface MobileNavigationProps {
@@ -157,18 +159,38 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
             <div className="space-y-2.5 border-t border-border bg-secondary/60 px-5 py-4">
               {STORE_INFO.contact.numbers.map((item) => {
                 const tel = getPhoneHref(item.phoneNumber);
-                if (!tel) return null;
+                const wa = getWhatsAppHref(item.whatsappNumber);
                 return (
-                  <a
+                  <div
                     key={item.id}
-                    href={tel}
-                    className="flex items-center gap-2.5 text-xs font-medium text-foreground tabular-nums transition-colors hover:text-muted-foreground"
+                    className="space-y-1.5 rounded-lg border border-border bg-background/80 p-2.5"
                   >
-                    <AnimatedPhoneIcon className="size-4 shrink-0 text-foreground" />
-                    <span>
-                      {item.name} &middot; {item.display}
-                    </span>
-                  </a>
+                    <p className="text-xs font-semibold text-foreground">
+                      {item.name}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2 tabular-nums">
+                      {tel ? (
+                        <a
+                          href={tel}
+                          className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary/40 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground/40"
+                        >
+                          <AnimatedPhoneIcon className="size-3.5 shrink-0 text-foreground" />
+                          <span>{item.display}</span>
+                        </a>
+                      ) : null}
+                      {wa ? (
+                        <a
+                          href={wa}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-md bg-[#15803D] px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#16A34A]"
+                        >
+                          <AnimatedWhatsAppIcon className="size-3.5 shrink-0 text-white" />
+                          <span>WhatsApp</span>
+                        </a>
+                      ) : null}
+                    </div>
+                  </div>
                 );
               })}
               <div className="flex items-start gap-2.5 text-xs leading-relaxed text-muted-foreground">

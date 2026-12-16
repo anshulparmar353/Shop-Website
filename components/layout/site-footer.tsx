@@ -87,23 +87,26 @@ export function SiteFooter({
               <address className="not-italic">{STORE_INFO.address}</address>
             </div>
             {phoneHref || whatsappHref ? (
-              <div className="mt-3.5 space-y-2.5 text-sm text-muted-foreground">
+              <div className="mt-3.5 grid gap-2.5 text-sm">
                 {STORE_INFO.contact.numbers.map((item) => {
                   const itemTel = getPhoneHref(item.phoneNumber);
                   const itemWa = getWhatsAppHref(item.whatsappNumber);
                   return (
-                    <div key={item.id} className="space-y-0.5">
-                      <p className="text-xs font-medium text-foreground">
+                    <div
+                      key={item.id}
+                      className="space-y-1.5 rounded-lg border border-border bg-secondary/40 p-3"
+                    >
+                      <p className="text-xs font-semibold text-foreground">
                         {item.name}
                       </p>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
+                      <div className="flex flex-col gap-1.5 tabular-nums">
                         {itemTel ? (
                           <a
                             href={itemTel}
                             aria-label={`Call ${item.name} at ${item.display}`}
-                            className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
+                            className="inline-flex items-center gap-2 text-xs font-medium text-foreground transition-colors hover:text-muted-foreground"
                           >
-                            <AnimatedPhoneIcon className="size-4 shrink-0 text-foreground" />
+                            <AnimatedPhoneIcon className="size-3.5 shrink-0 text-foreground" />
                             <span>{item.display}</span>
                           </a>
                         ) : null}
@@ -113,10 +116,10 @@ export function SiteFooter({
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`WhatsApp ${item.name} at ${item.display}`}
-                            className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                            className="inline-flex w-fit items-center gap-1.5 rounded-md bg-[#15803D] px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#16A34A]"
                           >
-                            <AnimatedWhatsAppIcon className="size-3.5 shrink-0 text-foreground" />
-                            <span>WhatsApp</span>
+                            <AnimatedWhatsAppIcon className="size-3.5 shrink-0 text-white" />
+                            <span>WhatsApp &middot; {item.display}</span>
                           </a>
                         ) : null}
                       </div>
