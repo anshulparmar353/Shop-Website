@@ -37,6 +37,13 @@ export interface ProductImage {
   visualKind: VisualKind;
 }
 
+export interface ProductVideo {
+  src: string;
+  poster?: string;
+  type?: string;
+  label?: string;
+}
+
 export interface ProductSpecification {
   label: string;
   value: string;
@@ -61,6 +68,7 @@ export interface Product {
   description: string;
   features?: readonly string[];
   images: readonly ProductImage[];
+  video?: ProductVideo;
   pricingType: PricingType;
   price: number | null;
   discountedPrice: number | null;

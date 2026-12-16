@@ -44,6 +44,12 @@ export const PRODUCTS: readonly Product[] = [
         visualKind: "speakers",
       },
     ],
+    video: {
+      src: "/videos/products/__test-fixture.mp4",
+      poster: "/images/products/turbo-portable-studio.jpg",
+      type: "video/mp4",
+      label: "Product Video",
+    },
     pricingType: "fixed",
     price: 2499,
     discountedPrice: 2199,

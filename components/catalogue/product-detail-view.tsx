@@ -81,6 +81,7 @@ export function ProductDetailView({
           <div className="lg:sticky lg:top-24">
             <ProductGallery
               images={product.images}
+              video={product.video}
               productName={product.name}
             />
           </div>

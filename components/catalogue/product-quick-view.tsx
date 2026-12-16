@@ -24,6 +24,11 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { ProductVisual } from "@/components/catalogue/product-visual";
 import {
+  buildProductGalleryMedia,
+  ProductVideoPlayer,
+  ProductVideoThumbnail,
+} from "@/components/catalogue/product-media";
+import {
   AnimatedArrowIcon,
   AnimatedPhoneIcon,
   AnimatedWhatsAppIcon,
@@ -70,7 +75,9 @@ function QuickViewDialog({
     initialFocusRef: closeButtonRef,
   });
 
-  const activeImage = product.images[imageIndex] ?? product.images[0];
+  const mediaItems = buildProductGalleryMedia(product.images, product.video);
+  const activeMedia = mediaItems[imageIndex] ?? mediaItems[0];
+  const fallbackPoster = product.images[0]?.src;
   const priceLabel = getDisplayPriceLabel(product);
   const showDiscount = hasDiscountedPrice(product);
   const whatsappHref = getWhatsAppHref(
@@ -125,50 +132,68 @@ function QuickViewDialog({
         </button>
 
         <div className="grid gap-6 p-5 sm:grid-cols-12 sm:gap-8 sm:p-7">
-          {/* Product imagery & thumbnails */}
+          {/* Product imagery, video & thumbnails */}
           <div className="space-y-3 sm:col-span-6">
             <div className="overflow-hidden rounded-xl border border-border bg-secondary">
-              <ProductVisual
-                kind={activeImage?.visualKind ?? "speakers"}
-                src={activeImage?.src}
-                alt={activeImage?.alt ?? product.name}
-                badge={product.isDemo ? "Demo" : activeImage?.label}
-                preload
-                className="aspect-square w-full"
-              />
+              {activeMedia?.kind === "video" ? (
+                <ProductVideoPlayer
+                  video={activeMedia.video}
+                  fallbackPoster={fallbackPoster}
+                  productName={product.name}
+                  className="aspect-square w-full"
+                />
+              ) : (
+                <ProductVisual
+                  kind={activeMedia?.image.visualKind ?? "speakers"}
+                  src={activeMedia?.image.src}
+                  alt={activeMedia?.image.alt ?? product.name}
+                  badge={product.isDemo ? "Demo" : activeMedia?.label}
+                  preload
+                  className="aspect-square w-full"
+                />
+              )}
             </div>
 
-            {product.images.length > 1 ? (
+            {mediaItems.length > 1 ? (
               <div
                 role="tablist"
-                aria-label="Quick view product angles"
+                aria-label="Quick view product media"
                 className="grid grid-cols-4 gap-2"
               >
-                {product.images.map((img, idx) => {
+                {mediaItems.map((item, idx) => {
                   const selected = idx === imageIndex;
                   return (
                     <motion.button
-                      key={img.id}
+                      key={item.id}
                       type="button"
                       role="tab"
                       aria-selected={selected}
-                      aria-label={`View ${img.label}`}
+                      aria-label={`View ${item.label}`}
                       onClick={() => setImageIndex(idx)}
                       whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
                       transition={SPRING_TACTILE}
                       className={cn(
-                        "overflow-hidden rounded-lg border bg-background transition-all focus-visible:outline-2 focus-visible:outline-ring",
+                        "group overflow-hidden rounded-lg border bg-background transition-all focus-visible:outline-2 focus-visible:outline-ring",
                         selected
                           ? "border-foreground ring-1 ring-foreground"
                           : "border-border opacity-70 hover:opacity-100"
                       )}
                     >
-                      <ProductVisual
-                        kind={img.visualKind}
-                        src={img.src}
-                        alt={img.alt}
-                        className="aspect-square w-full"
-                      />
+                      {item.kind === "video" ? (
+                        <ProductVideoThumbnail
+                          posterSrc={item.posterSrc}
+                          posterKind={item.posterKind}
+                          productName={product.name}
+                          compact
+                        />
+                      ) : (
+                        <ProductVisual
+                          kind={item.image.visualKind}
+                          src={item.image.src}
+                          alt={item.image.alt}
+                          className="aspect-square w-full"
+                        />
+                      )}
                     </motion.button>
                   );
                 })}
